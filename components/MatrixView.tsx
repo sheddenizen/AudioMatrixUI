@@ -12,7 +12,7 @@ interface MatrixViewProps {
   sources: MatrixSource[];
   destinations: MatrixDestination[];
   meterLevels: MeterLevels;
-  onButtonClick: (dst: MatrixDestination, src: MatrixSource) => void;
+  onButtonClick: (dst: MatrixDestination, src: MatrixSource | null) => void;
 }
 
 // Layout Constants
@@ -31,7 +31,8 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
   const scrollbarRef = useRef<ScrollView>(null);
   const [contentWidth, setContentWidth] = useState(0);
 
-  const scrollResponder = useRef<'header' | 'body' | 'scrollbar' | null>(null);
+  // Track which ScrollView is currently being touched
+  const isScrolling = useRef(false);
 
   const getButtonState = (dst: MatrixDestination, src: MatrixSource): ('patched' | 'desired_inactive' | 'overpatched' | 'unpatched') => {
     const isDesired = dst.desired?.src === src.id;
@@ -44,22 +45,24 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
     return 'unpatched';
   };
 
-  const syncScroll = (event: NativeSyntheticEvent<NativeScrollEvent>, source: 'header' | 'body' | 'scrollbar') => {
-    if (scrollResponder.current !== null && scrollResponder.current !== source) {
-      return;
-    }
-    scrollResponder.current = source;
-    
+  const syncScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const xOffset = event.nativeEvent.contentOffset.x;
     
-    if (source !== 'header') {
-      headerScrollViewRef.current?.scrollTo({ x: xOffset, animated: false });
-    }
-    if (source !== 'body') {
-      bodyScrollViewRef.current?.scrollTo({ x: xOffset, animated: false });
-    }
-    if (source !== 'scrollbar') {
-        scrollbarRef.current?.scrollTo({ x: xOffset, animated: false });
+    // Sync all three scroll views to the same offset
+    headerScrollViewRef.current?.scrollTo({ x: xOffset, animated: false });
+    bodyScrollViewRef.current?.scrollTo({ x: xOffset, animated: false });
+    scrollbarRef.current?.scrollTo({ x: xOffset, animated: false });
+  };
+
+  const handleButtonClick = (dst: MatrixDestination, src: MatrixSource) => {
+    const currentState = getButtonState(dst, src);
+    
+    // If clicking the already patched/desired button, toggle it off
+    if (currentState === 'patched' || currentState === 'desired_inactive') {
+      onButtonClick(dst, null);
+    } else {
+      // Otherwise, select this source
+      onButtonClick(dst, src);
     }
   };
   
@@ -72,8 +75,10 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
           horizontal
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={16}
-          onScroll={(e) => syncScroll(e, 'header')}
-          onScrollEndDrag={() => (scrollResponder.current = null)}
+          onScroll={syncScroll}
+          onScrollBeginDrag={() => (isScrolling.current = true)}
+          onScrollEndDrag={() => (isScrolling.current = false)}
+          onMomentumScrollEnd={() => (isScrolling.current = false)}
         >
           <View onLayout={(e) => setContentWidth(e.nativeEvent.layout.width)}>
             <View style={styles.meterRow}>
@@ -121,15 +126,21 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
             nestedScrollEnabled={true}
             showsHorizontalScrollIndicator={false}
             scrollEventThrottle={16}
-            onScroll={(e) => syncScroll(e, 'body')}
-            onScrollEndDrag={() => (scrollResponder.current = null)}
+            onScroll={syncScroll}
+            onScrollBeginDrag={() => (isScrolling.current = true)}
+            onScrollEndDrag={() => (isScrolling.current = false)}
+            onMomentumScrollEnd={() => (isScrolling.current = false)}
             style={styles.gridScroll}
           >
             <View style={styles.gridContentContainer}>
                 {destinations.map((dst) => (
                 <View key={dst.id} style={styles.gridRow}>
                   {sources.map(src => (
-                    <CrosspointButton key={`${dst.id}-${src.id}`} state={getButtonState(dst, src)} onClick={() => onButtonClick(dst, src)} />
+                    <CrosspointButton 
+                      key={`${dst.id}-${src.id}`} 
+                      state={getButtonState(dst, src)} 
+                      onClick={() => handleButtonClick(dst, src)} 
+                    />
                   ))}
                   <View style={{ flex: 1 }} />
                 </View>
@@ -155,8 +166,11 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
           ref={scrollbarRef}
           horizontal
           showsHorizontalScrollIndicator={true}
-          onScroll={(e) => syncScroll(e, 'scrollbar')}
-          onScrollEndDrag={() => (scrollResponder.current = null)}
+          scrollEventThrottle={16}
+          onScroll={syncScroll}
+          onScrollBeginDrag={() => (isScrolling.current = true)}
+          onScrollEndDrag={() => (isScrolling.current = false)}
+          onMomentumScrollEnd={() => (isScrolling.current = false)}
           style={{marginLeft: Platform.OS === 'web' ? 0 : -DEST_LABEL_WIDTH }}
         >
           <View style={{ width: contentWidth, height: 1 }} />

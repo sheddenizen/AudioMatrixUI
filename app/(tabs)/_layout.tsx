@@ -3,20 +3,12 @@ import React from 'react';
 //import FontAwesome from '@expo/vector-icons/FontAwesome';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Tabs } from 'expo-router';
-// import Colors from '@/constants/Colors'; // If you have a Colors constant file
-
-// function useColorScheme() {
-//   // Implement or import your color scheme hook
-//   return 'light'; // Placeholder
-// }
 
 export default function TabLayout() {
-  // const colorScheme = useColorScheme();
 
   return (
     <Tabs
       screenOptions={{
-        // tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: true, // Or false if you want to manage headers per screen
       }}>
       <Tabs.Screen

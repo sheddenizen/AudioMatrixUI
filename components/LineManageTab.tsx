@@ -25,7 +25,7 @@ interface LineItemProps {
 
 // ... (LineListItem could also use ThemedText/ThemedView)
 const LineListItem: React.FC<LineItemProps> = ({ item, onEdit, onDelete }) => {
-  const colorScheme = useColorScheme() ?? 'light';
+  const colorScheme = useColorScheme() ?? 'dark';
   const themeColors = Colors[colorScheme]; // For colors not directly handled by ThemedText/View props
 
   return (
@@ -57,7 +57,7 @@ const LineListItem: React.FC<LineItemProps> = ({ item, onEdit, onDelete }) => {
 };
 
 export default function ManageLinesScreen(lineType: LineType) {
-  const colorScheme = useColorScheme() ?? 'light';
+  const colorScheme = useColorScheme() ?? 'dark';
   const themeColors = Colors[colorScheme]; // Still useful for things like Button colors, icons, RefreshControl
   const [lines, setLines] = useState<LineItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);

@@ -31,7 +31,7 @@ const OrderableListItem = ({ item, onMove, isFirst, isLast, theme }) => (
 );
 
 const EditMatrixModal: React.FC<EditMatrixModalProps> = ({ visible, onClose, onSave, matrix }) => {
-    const colorScheme = useColorScheme() ?? 'light';
+    const colorScheme = useColorScheme() ?? 'dark';
     const theme = Colors[colorScheme];
 
     const [name, setName] = useState('');

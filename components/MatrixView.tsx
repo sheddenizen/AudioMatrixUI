@@ -24,7 +24,7 @@ const DEST_LABEL_WIDTH = 120;
 const SCROLLBAR_HEIGHT = 15;
 
 export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, meterLevels, onButtonClick }) => {
-  const colorScheme = useColorScheme() ?? 'light';
+  const colorScheme = useColorScheme() ?? 'dark';
   const theme = Colors[colorScheme];
   const headerScrollViewRef = useRef<ScrollView>(null);
   const bodyScrollViewRef = useRef<ScrollView>(null);

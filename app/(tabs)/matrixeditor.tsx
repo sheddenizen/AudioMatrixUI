@@ -38,7 +38,7 @@ const MatrixListItem: React.FC<MatrixListItemProps> = ({ item, onEdit, onDelete,
 
 // --- Main Screen Component ---
 export default function ManageMatricesScreen() {
-    const colorScheme = useColorScheme() ?? 'light';
+    const colorScheme = useColorScheme() ?? 'dark';
     const theme = Colors[colorScheme];
 
     const [matrices, setMatrices] = useState<MatrixItem[]>([]);

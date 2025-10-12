@@ -11,7 +11,7 @@ import { useColorScheme } from 'react-native';
 import { Colors } from '../../constants/Colors';
 
 export default function MatricesListScreen() {
-    const colorScheme = useColorScheme() ?? 'light';
+    const colorScheme = useColorScheme() ?? 'dark';
     const theme = Colors[colorScheme];
     const router = useRouter();
 

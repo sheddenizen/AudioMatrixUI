@@ -12,7 +12,7 @@ interface CrosspointButtonProps {
 }
 
 export const CrosspointButton: React.FC<CrosspointButtonProps> = ({ state, onClick }) => {
-  const colorScheme = useColorScheme() ?? 'light';
+  const colorScheme = useColorScheme() ?? 'dark';
   const theme = Colors[colorScheme];
 
   // Define colors based on the state

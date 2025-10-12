@@ -6,7 +6,7 @@ import { ThemedText } from './ThemedText';
 import { CrosspointButton } from './CrosspointButton';
 import { Meter } from './Meter';
 import { MeterLevels, MatrixDestination, MatrixSource } from '../services/Api';
-import { Colors } from '../constants/Colors'; // Import Colors
+import { Colors } from '../constants/Colors';
 
 interface MatrixViewProps {
   sources: MatrixSource[];
@@ -24,18 +24,16 @@ const DEST_LABEL_WIDTH = 120;
 const SCROLLBAR_HEIGHT = 15;
 
 export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, meterLevels, onButtonClick }) => {
-  const colorScheme = useColorScheme() ?? 'light'; // Get the current theme
+  const colorScheme = useColorScheme() ?? 'light';
   const theme = Colors[colorScheme];
   const headerScrollViewRef = useRef<ScrollView>(null);
   const bodyScrollViewRef = useRef<ScrollView>(null);
-  const scrollbarRef = useRef<ScrollView>(null); // Ref for the bottom scrollbar
-  const [contentWidth, setContentWidth] = useState(0); // To set the width of the scrollbar content
+  const scrollbarRef = useRef<ScrollView>(null);
+  const [contentWidth, setContentWidth] = useState(0);
 
-  // Ref to prevent onScroll feedback loops
   const scrollResponder = useRef<'header' | 'body' | 'scrollbar' | null>(null);
 
   const getButtonState = (dst: MatrixDestination, src: MatrixSource): ('patched' | 'desired_inactive' | 'overpatched' | 'unpatched') => {
-    // ... (logic from before)
     const isDesired = dst.desired?.src === src.id;
     const isActiveInOthers = !!dst.others?.some(o => o.src === src.id);
     if (isDesired) {
@@ -47,7 +45,6 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
   };
 
   const syncScroll = (event: NativeSyntheticEvent<NativeScrollEvent>, source: 'header' | 'body' | 'scrollbar') => {
-    // If this scroll event was triggered by our code, ignore it.
     if (scrollResponder.current !== null && scrollResponder.current !== source) {
       return;
     }
@@ -55,7 +52,6 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
     
     const xOffset = event.nativeEvent.contentOffset.x;
     
-    // Sync the other two scroll views
     if (source !== 'header') {
       headerScrollViewRef.current?.scrollTo({ x: xOffset, animated: false });
     }
@@ -74,12 +70,11 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
         <ScrollView
           ref={headerScrollViewRef}
           horizontal
-          showsHorizontalScrollIndicator={false} // Hide the header's own scrollbar
+          showsHorizontalScrollIndicator={false}
           scrollEventThrottle={16}
           onScroll={(e) => syncScroll(e, 'header')}
           onScrollEndDrag={() => (scrollResponder.current = null)}
         >
-          {/* We use onLayout to measure the total width of the content */}
           <View onLayout={(e) => setContentWidth(e.nativeEvent.layout.width)}>
             <View style={styles.meterRow}>
               {sources.map(src => {
@@ -105,22 +100,34 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
 
       {/* --- Section 2: Vertically Scrollable Body --- */}
       <ScrollView style={styles.scrollableBodyContainer}>
+        {/* Zebra stripe background layer */}
+        <View style={styles.zebraContainer}>
+          {destinations.map((dst, index) => (
+            <View
+              key={`zebra-${dst.id}`}
+              style={[
+                styles.zebraStripe,
+                index % 2 === 1 && { backgroundColor: theme.zebraRow }
+              ]}
+            />
+          ))}
+        </View>
+
+        {/* Grid and labels on top of zebra stripes */}
         <View style={styles.bodyLayout}>
           <ScrollView
             ref={bodyScrollViewRef}
             horizontal
-            nestedScrollEnabled={true} // For native gesture handling
-            showsHorizontalScrollIndicator={false} // Hide the body's own scrollbar
+            nestedScrollEnabled={true}
+            showsHorizontalScrollIndicator={false}
             scrollEventThrottle={16}
             onScroll={(e) => syncScroll(e, 'body')}
             onScrollEndDrag={() => (scrollResponder.current = null)}
             style={styles.gridScroll}
           >
             <View style={styles.gridContentContainer}>
-                {destinations.map((dst,index) => (
-                <View key={dst.id} style={[styles.gridRow,
-                  index % 2 === 1 && { backgroundColor: theme.zebraRow }]} // Apply alternating style
-                >
+                {destinations.map((dst) => (
+                <View key={dst.id} style={styles.gridRow}>
                   {sources.map(src => (
                     <CrosspointButton key={`${dst.id}-${src.id}`} state={getButtonState(dst, src)} onClick={() => onButtonClick(dst, src)} />
                   ))}
@@ -130,13 +137,10 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
             </View>
           </ScrollView>
           <View style={styles.destinationLabelsContainer}>
-            {destinations.map((dst, index) => (
+            {destinations.map((dst) => (
               <View
                 key={dst.id}
-                style={[
-                  styles.destinationLabelCell,
-                  index % 2 === 1 && { backgroundColor: theme.zebraRow } // Apply alternating style
-                ]}
+                style={styles.destinationLabelCell}
               >
                 <ThemedText style={styles.destinationLabelText} numberOfLines={2}>{dst.name}</ThemedText>
               </View>
@@ -155,7 +159,6 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
           onScrollEndDrag={() => (scrollResponder.current = null)}
           style={{marginLeft: Platform.OS === 'web' ? 0 : -DEST_LABEL_WIDTH }}
         >
-          {/* This inner view must have the same width as the grid content */}
           <View style={{ width: contentWidth, height: 1 }} />
         </ScrollView>
       </View>
@@ -189,11 +192,22 @@ const styles = StyleSheet.create({
   scrollableBodyContainer: {
     flex: 1,
   },
+  zebraContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 0,
+  },
+  zebraStripe: {
+    height: ROW_HEIGHT,
+    width: '100%',
+  },
   gridScroll: {
     flex: 1,
   },
   gridContentContainer: {
-    minWidth: '100%', // This makes the content area expand to fill the ScrollView frame
+    minWidth: '100%',
   },
   bodyLayout: {
     flexDirection: 'row',
@@ -202,8 +216,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: ROW_HEIGHT,
     alignItems: 'center',
-    //borderBottomWidth: 1,
-    //borderColor: '#ccc'
+    backgroundColor: 'transparent',
   },
   destinationLabelsContainer: {
     width: DEST_LABEL_WIDTH,
@@ -214,13 +227,11 @@ const styles = StyleSheet.create({
     height: ROW_HEIGHT,
     justifyContent: 'center',
     paddingLeft: 10,
-    //borderBottomWidth: 1,
-    //borderColor: '#ccc',
+    backgroundColor: 'transparent',
   },
   destinationLabelText: { fontWeight: 'bold', fontSize: 12 },
   scrollbarContainer: {
     height: SCROLLBAR_HEIGHT,
-    // On web, the scrollbar should not go under the labels. On native it can.
     paddingRight: Platform.OS === 'web' ? DEST_LABEL_WIDTH : 0,
   }
 });

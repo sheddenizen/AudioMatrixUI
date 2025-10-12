@@ -22,11 +22,11 @@ interface MeterProps {
 // Same constants as before
 const SVG_WIDTH = 70;
 const SVG_HEIGHT = 220;
-const BAR_WIDTH = 12;
+const BAR_WIDTH = 8;
 const BAR_Y_TOP = 10;
 const BAR_Y_BOTTOM = 210;
 const BAR_HEIGHT = BAR_Y_BOTTOM - BAR_Y_TOP;
-const DB_TOP = 14;
+const DB_TOP = 20;
 const DB_BOTTOM = -36;
 const DB_RANGE = DB_TOP - DB_BOTTOM;
 const LEFT_BAR_X = SVG_WIDTH / 4 - BAR_WIDTH / 2;

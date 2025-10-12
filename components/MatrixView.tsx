@@ -1,10 +1,12 @@
 // components/MatrixView.tsx
 import React, { useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, NativeSyntheticEvent, NativeScrollEvent, Platform } from 'react-native';
+import { useColorScheme } from 'react-native';
 import { ThemedText } from './ThemedText';
 import { CrosspointButton } from './CrosspointButton';
 import { Meter } from './Meter';
 import { MeterLevels, MatrixDestination, MatrixSource } from '../services/Api';
+import { Colors } from '../constants/Colors'; // Import Colors
 
 interface MatrixViewProps {
   sources: MatrixSource[];
@@ -22,6 +24,8 @@ const DEST_LABEL_WIDTH = 120;
 const SCROLLBAR_HEIGHT = 15;
 
 export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, meterLevels, onButtonClick }) => {
+  const colorScheme = useColorScheme() ?? 'light'; // Get the current theme
+  const theme = Colors[colorScheme];
   const headerScrollViewRef = useRef<ScrollView>(null);
   const bodyScrollViewRef = useRef<ScrollView>(null);
   const scrollbarRef = useRef<ScrollView>(null); // Ref for the bottom scrollbar
@@ -110,20 +114,30 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
             scrollEventThrottle={16}
             onScroll={(e) => syncScroll(e, 'body')}
             onScrollEndDrag={() => (scrollResponder.current = null)}
+            style={styles.gridScroll}
           >
-            <View>
-              {destinations.map(dst => (
-                <View key={dst.id} style={styles.gridRow}>
+            <View style={styles.gridContentContainer}>
+                {destinations.map((dst,index) => (
+                <View key={dst.id} style={[styles.gridRow,
+                  index % 2 === 1 && { backgroundColor: theme.zebraRow }]} // Apply alternating style
+                >
                   {sources.map(src => (
                     <CrosspointButton key={`${dst.id}-${src.id}`} state={getButtonState(dst, src)} onClick={() => onButtonClick(dst, src)} />
                   ))}
+                  <View style={{ flex: 1 }} />
                 </View>
               ))}
             </View>
           </ScrollView>
           <View style={styles.destinationLabelsContainer}>
-            {destinations.map(dst => (
-              <View key={dst.id} style={styles.destinationLabelCell}>
+            {destinations.map((dst, index) => (
+              <View
+                key={dst.id}
+                style={[
+                  styles.destinationLabelCell,
+                  index % 2 === 1 && { backgroundColor: theme.zebraRow } // Apply alternating style
+                ]}
+              >
                 <ThemedText style={styles.destinationLabelText} numberOfLines={2}>{dst.name}</ThemedText>
               </View>
             ))}
@@ -175,6 +189,12 @@ const styles = StyleSheet.create({
   scrollableBodyContainer: {
     flex: 1,
   },
+  gridScroll: {
+    flex: 1,
+  },
+  gridContentContainer: {
+    minWidth: '100%', // This makes the content area expand to fill the ScrollView frame
+  },
   bodyLayout: {
     flexDirection: 'row',
   },
@@ -182,8 +202,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: ROW_HEIGHT,
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderColor: '#ccc'
+    //borderBottomWidth: 1,
+    //borderColor: '#ccc'
   },
   destinationLabelsContainer: {
     width: DEST_LABEL_WIDTH,
@@ -194,8 +214,8 @@ const styles = StyleSheet.create({
     height: ROW_HEIGHT,
     justifyContent: 'center',
     paddingLeft: 10,
-    borderBottomWidth: 1,
-    borderColor: '#ccc',
+    //borderBottomWidth: 1,
+    //borderColor: '#ccc',
   },
   destinationLabelText: { fontWeight: 'bold', fontSize: 12 },
   scrollbarContainer: {

@@ -1,10 +1,10 @@
 // app/matrix/[id].tsx
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Stack, useLocalSearchParams, useNavigation, useFocusEffect } from 'expo-router';
+import { Stack, useLocalSearchParams, useNavigation, useFocusEffect, useRouter } from 'expo-router';
 import { ThemedView } from '@/components/ThemedView';
 import { MatrixView } from '@/components/MatrixView';
 import { ThemedText } from '@/components/ThemedText';
-import { ActivityIndicator, StyleSheet, Alert, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Alert, View, TouchableOpacity, Image, Platform } from 'react-native';
 import Api, { MatrixDetails, LineItem, MeterLevels } from '../../services/Api';
 import { useColorScheme } from 'react-native';
 import { Colors } from '../../constants/Colors';
@@ -22,6 +22,7 @@ export default function MatrixDetailScreen() {
   const colorScheme = useColorScheme() ?? 'dark';
   const theme = Colors[colorScheme];
   const navigation = useNavigation();
+  const router = useRouter();
 
   const [matrixData, setMatrixData] = useState<MatrixDetails | null>(null);
   const [meterLevels, setMeterLevels] = useState<MeterLevels>({});
@@ -102,9 +103,33 @@ export default function MatrixDetailScreen() {
   
   useEffect(() => {
     if (matrixData?.name) {
-      navigation.setOptions({ title: matrixData.name });
+      navigation.setOptions({ 
+        title: matrixData.name,
+        headerBackTitle: 'Matrices'
+      });
     }
   }, [navigation, matrixData]);
+
+  // Add a back button if navigating directly to this screen
+  useEffect(() => {
+    const canGoBack = navigation.canGoBack();
+    if (!canGoBack) {
+      navigation.setOptions({
+        headerLeft: () => (
+          <TouchableOpacity onPress={() => router.push('/')} style={{ paddingLeft: 10 }}>
+            <Image 
+              source={require('@react-navigation/elements/lib/module/assets/back-icon.png')}
+              style={{ 
+                width: 24, 
+                height: 24, 
+                tintColor: theme.text 
+              }}
+            />
+          </TouchableOpacity>
+        ),
+      });
+    }
+  }, [navigation, router, theme]);
 
   const onButtonClick = async (dst: MatrixDestination, src: LineItem | null) => {
     // If src is null, unpatch the connection

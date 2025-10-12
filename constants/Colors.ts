@@ -29,7 +29,8 @@ export const Colors = {
     border: '#888',
     inputBackground: '#ccc',
     success: '#4f2',
-    warning: '#c40'
+    warning: '#c40',
+    zebraRow: '#f0f0f0' // A subtle light grey
   },
   dark: {
     text: '#ECEDEE',
@@ -47,8 +48,9 @@ export const Colors = {
     border: '#888',
     inputBackground: '#222',
     success: '#4f2',
-    warning: '#c40'
-  },
+    warning: '#c40',
+    zebraRow: '#2c2c2e' // A subtle dark grey
+  }
 };
 /*
 patched: theme.success, // e.g., a vibrant green

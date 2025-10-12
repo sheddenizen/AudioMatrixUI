@@ -56,12 +56,13 @@ export const MatrixView: React.FC<MatrixViewProps> = ({ sources, destinations, m
 
   const handleButtonClick = (dst: MatrixDestination, src: MatrixSource) => {
     const currentState = getButtonState(dst, src);
+    const currentlySelected = dst.desired?.src === src.id;
     
-    // If clicking the already patched/desired button, toggle it off
-    if (currentState === 'patched' || currentState === 'desired_inactive') {
+    // If clicking the already selected button, toggle it off
+    if (currentlySelected) {
       onButtonClick(dst, null);
     } else {
-      // Otherwise, select this source
+      // Otherwise, select this source (radio button behavior)
       onButtonClick(dst, src);
     }
   };
